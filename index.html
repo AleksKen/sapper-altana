@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Сапёр">
+<meta name="theme-color" content="#0B1E38">
+<title>Сайт для Алтаны</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0B1E38;
+    --night-2:#14304F;
+    --night-3:#1D4368;
+    --line:#2C5C8C;
+    --sky:#7FD4FF;
+    --sky-deep:#3E9BE0;
+    --sky-ink:#1B4A80;
+    --ice:#EAF6FF;
+    --gold:#FFC64D;
+    --coral:#FF6B8A;
+    --cols:9;
+    --cell:34px;
+    --gap:3px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:
+      radial-gradient(900px 500px at 12% -10%, #1B4A80 0%, transparent 60%),
+      radial-gradient(700px 420px at 100% 0%, #16375C 0%, transparent 55%),
+      var(--night);
+    color:var(--ice);
+    font-family:"Rubik",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+    display:flex;flex-direction:column;align-items:center;
+    padding:max(16px,env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  h1{
+    font-family:"Comfortaa","Rubik",sans-serif;font-weight:700;
+    font-size:clamp(20px,5.5vw,30px);line-height:1.15;margin:4px 0 2px;text-align:center;
+    letter-spacing:-.01em;
+  }
+  h1 em{font-style:normal;color:var(--sky)}
+  .sub{margin:0 0 14px;font-size:13px;color:#9FC2E0;text-align:center}
+
+  /* свечки: сколько хлопушек ещё не отмечено */
+  .cake{
+    display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:flex-end;
+    max-width:calc(var(--cols) * (var(--cell) + var(--gap)));
+    min-height:26px;margin-bottom:10px;padding:0 4px;
+  }
+  .candle{
+    width:6px;height:16px;border-radius:2px;position:relative;
+    background:repeating-linear-gradient(135deg,var(--ice) 0 3px,var(--sky-deep) 3px 6px);
+  }
+  .candle::after{
+    content:"";position:absolute;left:50%;top:-8px;transform:translateX(-50%);
+    width:6px;height:8px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+    background:radial-gradient(circle at 50% 70%,#FFF3C9 0%,var(--gold) 60%,#FF9A2E 100%);
+    box-shadow:0 0 8px rgba(255,198,77,.75);
+    animation:flicker 1.1s ease-in-out infinite alternate;
+  }
+  .candle.out::after{background:#4A6784;box-shadow:none;animation:none;opacity:.6;height:5px;top:-5px}
+  @keyframes flicker{from{transform:translateX(-50%) scaleY(.86)}to{transform:translateX(-50%) scaleY(1.12)}}
+
+  .hud{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+  .pill{
+    background:var(--night-2);border:1px solid var(--line);border-radius:999px;
+    padding:7px 14px;font-size:14px;font-variant-numeric:tabular-nums;font-weight:600;
+  }
+  button{
+    font-family:inherit;font-size:14px;font-weight:600;color:var(--ice);
+    background:var(--night-2);border:1px solid var(--line);border-radius:999px;
+    padding:8px 14px;cursor:pointer;transition:transform .12s ease,background .12s ease;
+  }
+  button:hover{background:var(--night-3)}
+  button:active{transform:scale(.96)}
+  button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+  button.on{background:var(--sky);border-color:var(--sky);color:#08243F}
+  .levels{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;justify-content:center}
+  .levels button{padding:6px 12px;font-size:13px}
+
+  #board{
+    display:grid;grid-template-columns:repeat(var(--cols),var(--cell));gap:var(--gap);
+    padding:var(--gap);background:#071528;border-radius:12px;
+    box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1px var(--line);
+  }
+  .cell{
+    width:var(--cell);height:var(--cell);border-radius:6px;border:0;padding:0;
+    font-family:"Rubik",sans-serif;font-weight:700;font-size:calc(var(--cell)*.52);
+    line-height:1;display:flex;align-items:center;justify-content:center;
+    background:repeating-linear-gradient(45deg,var(--sky) 0 7px,var(--sky-deep) 7px 14px);
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.35);
+    cursor:pointer;transition:transform .1s ease;
+  }
+  .cell:active{transform:scale(.94)}
+  .cell.flag{
+    background:var(--sky-ink);box-shadow:inset 0 0 0 2px var(--sky);
+    font-size:calc(var(--cell)*.5);
+  }
+  .cell.open{
+    background:var(--ice);color:var(--night);cursor:default;
+    box-shadow:inset 0 0 0 1px rgba(11,30,56,.1);
+  }
+  .cell.open:active{transform:none}
+  .cell.n1{color:#2E7FE0} .cell.n2{color:#0E9C74} .cell.n3{color:#E0447A}
+  .cell.n4{color:#7A45D6} .cell.n5{color:#C06B00} .cell.n6{color:#0E8FA8}
+  .cell.n7{color:#24405E} .cell.n8{color:#7B8AA0}
+  .cell.pop{background:var(--gold);box-shadow:none}
+  .cell.boom{background:var(--coral);box-shadow:0 0 0 2px var(--ice)}
+  .cell.wrong{background:#4A6784;color:var(--ice)}
+
+  .hint{margin-top:14px;font-size:12px;color:#89ABCB;text-align:center;max-width:330px;line-height:1.5}
+
+  .overlay{
+    position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(6,18,34,.84);backdrop-filter:blur(6px);z-index:30;padding:24px;
+  }
+  .overlay.show{display:flex}
+  .card{
+    background:var(--night-2);border:1px solid var(--line);border-radius:20px;
+    padding:28px 26px;text-align:center;max-width:320px;box-shadow:0 24px 60px rgba(0,0,0,.55);
+  }
+  .card .emoji{font-size:52px;line-height:1}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:29}
+  .conf{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+
+  /* ——— пёсик-болельщик ——— */
+  .mascot{
+    position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));
+    width:clamp(92px,24vw,140px);z-index:25;pointer-events:none;
+    opacity:0;transform:translateX(30px) scale(.9);
+    transition:opacity .3s ease,transform .4s cubic-bezier(.2,1.5,.4,1);
+  }
+  .mascot.show{opacity:1;transform:none}
+  .mascot.left{right:auto;left:8px;transform:translateX(-30px) scale(.9)}
+  .mascot.left.show{transform:none}
+  .mascot.left .bubble{right:auto;left:6px;border-radius:14px 14px 14px 4px}
+  .mascot.left .bubble::after{right:auto;left:18px}
+  .mascot img{
+    position:relative;z-index:1;display:block;width:100%;height:auto;
+    filter:drop-shadow(0 10px 20px rgba(0,0,0,.5));
+    animation:wiggle 2.4s ease-in-out infinite alternate;
+  }
+  .mascot.worried img{filter:grayscale(.4) drop-shadow(0 10px 20px rgba(0,0,0,.5));animation:none;transform:rotate(-5deg)}
+  @keyframes wiggle{from{transform:rotate(-2deg)}to{transform:rotate(2.5deg)}}
+  .bubble{
+    position:absolute;right:6px;bottom:100%;margin-bottom:10px;z-index:2;
+    width:max-content;max-width:min(62vw,220px);
+    background:var(--ice);color:var(--night);
+    padding:9px 12px;border-radius:14px 14px 4px 14px;
+    font-size:13px;line-height:1.35;font-weight:600;
+    box-shadow:0 10px 24px rgba(0,0,0,.35);
+  }
+  .bubble::after{
+    content:"";position:absolute;right:18px;bottom:-6px;
+    border:7px solid transparent;border-top-color:var(--ice);border-bottom:0;
+  }
+
+  /* Мария — по центру снизу, поверх затемнения */
+  .me-char{
+    position:fixed;left:50%;bottom:-2px;transform:translate(-50%,44px);
+    width:clamp(126px,34vw,186px);z-index:31;pointer-events:none;opacity:0;
+    transition:opacity .35s ease .5s,transform .5s cubic-bezier(.2,1.3,.4,1) .5s;
+  }
+  .me-char.show{opacity:1;transform:translate(-50%,0)}
+  .me-char img{display:block;width:100%;height:auto;filter:drop-shadow(0 -6px 26px rgba(0,0,0,.55))}
+  .me-char .bubble{
+    right:auto;left:78%;bottom:auto;top:14%;margin:0;
+    border-radius:14px 14px 14px 4px;max-width:min(48vw,190px);
+  }
+  .me-char .bubble::after{
+    right:auto;left:-6px;bottom:8px;top:auto;
+    border:7px solid transparent;border-right-color:var(--ice);border-left:0;border-top-color:transparent;
+  }
+
+  /* Ева — слева */
+  .lady{
+    position:fixed;left:4px;bottom:-2px;
+    width:clamp(116px,31vw,172px);z-index:26;pointer-events:none;
+    opacity:0;transform:translateY(40px);
+    transition:opacity .3s ease,transform .45s cubic-bezier(.2,1.3,.4,1);
+  }
+  .lady.show{opacity:1;transform:none}
+  .lady img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 20px rgba(0,0,0,.5))}
+  .lady .bubble{
+    right:auto;left:8px;margin-bottom:14px;border-radius:14px 14px 14px 4px;
+    max-width:min(60vw,220px);
+  }
+  .lady .bubble::after{right:auto;left:16px;border-top-color:var(--ice)}
+
+  .cell.tip{
+    box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(255,198,77,.85);
+    animation:tip .8s ease-in-out infinite alternate;
+  }
+  @keyframes tip{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+  @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<h1>С днём рождения, <em id="name">Алтана</em>!</h1>
+<p class="sub">Открой все подарки и не задень ни одной хлопушки 🎉</p>
+
+<div class="levels" id="levels"></div>
+<div class="cake" id="cake"></div>
+
+<div class="hud">
+  <span class="pill" id="left">🎉 10</span>
+  <span class="pill" id="time">⏱ 0:00</span>
+  <button id="flagBtn">🎈 Ставить шарик</button>
+  <button id="hintBtn">💡 Подсказка · 3</button>
+  <button id="again">Заново</button>
+</div>
+
+<div id="board"></div>
+
+<p class="hint">Тап — открыть. Долгий тап (или правая кнопка на маке) — поставить шарик 🎈.
+Тап по цифре, когда рядом уже стоят все шарики, открывает соседей.</p>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="emoji" id="ovEmoji">🎂</div>
+
+    <h2 id="ovTitle"></h2>
+    <p id="ovText"></p>
+    <button id="ovBtn">Ещё раз</button>
+  </div>
+</div>
+<div class="confetti" id="confetti"></div>
+
+<!-- Мария -->
+<div class="me-char" id="meChar" role="status" aria-live="polite">
+  <div class="bubble" id="meBubble"></div>
+  <img alt="Мария" src="maria.png">
+</div>
+
+<!-- Ева -->
+<div class="lady" id="lady" role="status" aria-live="polite">
+  <div class="bubble" id="evaBubble">Подсказать?</div>
+  <img id="evaImg" alt="Ева" src="eva.png">
+</div>
+
+<!-- пёсик -->
+<div class="mascot" id="mascot" role="status" aria-live="polite">
+  <div class="bubble" id="bubble">Погнали!</div>
+  <img id="dogImg" alt="Пёсик-болельщик" src="yuki.png">
+</div>
+
+<script>
+// ——— имя именинницы ———
+const NAME = "Алтана";
+
+const LEVELS = [
+  {key:"easy", label:"Москва",  cols:9,  rows:9,  mines:10},
+  {key:"mid",  label:"Санкт-Петербург", cols:12, rows:12, mines:25},
+  {key:"hard", label:"Улан-Удэ", cols:16, rows:16, mines:45},
+];
+
+const boardEl = document.getElementById("board");
+const cakeEl  = document.getElementById("cake");
+const leftEl  = document.getElementById("left");
+const timeEl  = document.getElementById("time");
+const flagBtn = document.getElementById("flagBtn");
+const overlay = document.getElementById("overlay");
+const confettiEl = document.getElementById("confetti");
+const mascot  = document.getElementById("mascot");
+const bubble  = document.getElementById("bubble");
+
+document.getElementById("name").textContent = NAME;
+document.title = "Сайт для Алтаны";
+
+let level = LEVELS[0];
+let cells = [], started = false, over = false, flagMode = false;
+let opened = 0, flags = 0, seconds = 0, timer = null;
+
+/* ——— пёсик ——— */
+const DOG = {
+  start: ["Погнали, " + NAME + "!",
+          "Подарков много, хлопушек мало. Справимся!",
+          "Я рядом, если что — гавкну"],
+  cheer: ["Вот это разбор подарков!", "Ты быстрее меня, а у меня четыре лапы",
+          "Дальше-дальше!", "Хорошо идёшь!"],
+  flag:  ["Согласен, там хлопушка", "Я тоже её унюхал"],
+  close: ["Почти всё! Осталось совсем чуть-чуть", "Финиш близко, я уже виляю хвостом"],
+  idle:  ["Не спеши, у нас весь день", "Подсказать не могу, но верю в тебя",
+          "Я подожду, могу и полежать"],
+  lose:  ["Ай! Ничего, хлопушки не кусаются", "Давай ещё разок?"],
+  win:   ["С днём рождения, " + NAME + "! 🎂", "Все подарки твои. Гав!"],
+  pet:   ["Гав!", "Почесать за ухом можно ещё раз.", "Я тут, болею за тебя."],
+  gift:  ["С днём рождения, " + NAME + "! Гав-гав-гав!",
+          "Желаю тебе столько радости, сколько у меня шерсти!",
+          "Подсказок нет, зато есть мокрый нос и поздравления"]
+};
+let dogTimer = null, dogLast = 0, idleTimer = null, dogMuteUntil = 0;
+
+/* ——— Ева: подсказки и поздравления ——— */
+const lady = document.getElementById("lady");
+const evaBubble = document.getElementById("evaBubble");
+const hintBtn = document.getElementById("hintBtn");
+let hintsLeft = 3, evaTimer = null;
+
+const EVA = {
+  first: ["Первый подарок всегда безопасный — жми любой"],
+  safe:  ["Вот эта клетка чистая, проверь", "Здесь пусто, я гарантирую",
+          "Тут считать нечего, базовый минимум"],
+  mine:  ["Тут хлопушка, я отметила шариком", "Сюда не ходи, я поставила шарик"],
+  guess: ["Логика кончилась, но эта клетка чистая",
+          "Наугад бы не советовала — тут точно безопасно"],
+  gift:  ["С днём рождения, " + NAME + "!",
+          "Подсказки кончились, а поздравления нет 🎂",
+          "Загадывай желание — я подтверждаю, что оно сбудется"],
+  win:   ["С днём рождения!"],
+  lose:  ["Ничего страшного. Давай ещё раз, я рядом"]
+};
+
+function evaSay(text, hold){
+  evaBubble.textContent = text;
+  lady.classList.add("show");
+  clearTimeout(evaTimer);
+  evaTimer = setTimeout(() => lady.classList.remove("show"), hold || 4200);
+}
+function evaLine(kind){ const p = EVA[kind]; return p[Math.floor(Math.random()*p.length)]; }
+
+function markTip(i){
+  const node = el(i);
+  node.classList.add("tip");
+  setTimeout(() => node.classList.remove("tip"), 4500);
+}
+
+// поздравление: случайно от Евы или от Юки
+function gift(){
+  if (Math.random() < 0.5){
+    evaSay(evaLine("gift"), 5200);
+  } else {
+    dogMuteUntil = 0;
+    say("gift", "happy", 5200);
+  }
+}
+
+function hint(){
+  if (over || hintsLeft <= 0){ gift(); return; }
+  if (!started){ evaSay(evaLine("first")); return; }
+
+  const safe = [], mines = [];
+  cells.forEach((c,i) => {
+    if (!c.open || !c.adj) return;
+    const nb = neighbors(i);
+    const hidden = nb.filter(n => !cells[n].open && !cells[n].flag);
+    const flagged = nb.filter(n => cells[n].flag).length;
+    if (flagged === c.adj) hidden.forEach(n => safe.push(n));
+    else if (hidden.length + flagged === c.adj) hidden.forEach(n => mines.push(n));
+  });
+
+  let line;
+  if (safe.length){
+    markTip(safe[Math.floor(Math.random()*safe.length)]);
+    line = evaLine("safe");
+  } else if (mines.length && flags < level.mines){
+    const m = mines[Math.floor(Math.random()*mines.length)];
+    toggleFlag(m); markTip(m);
+    line = evaLine("mine");
+  } else {
+    const rest = cells.map((c,i) => i).filter(i => !cells[i].open && !cells[i].flag && !cells[i].mine);
+    if (!rest.length){ gift(); return; }
+    markTip(rest[Math.floor(Math.random()*rest.length)]);
+    line = evaLine("guess");
+  }
+  hintsLeft--;
+  paintHint();
+  evaSay(line);
+}
+
+function paintHint(){
+  hintBtn.textContent = hintsLeft > 0 ? "💡 Подсказка · " + hintsLeft : "🎂 Поздравить";
+}
+hintBtn.onclick = hint;
+
+// пёс садится с той стороны, где не закрывает поле
+function placeDog(){
+  const b = boardEl.getBoundingClientRect();
+  const m = mascot.getBoundingClientRect();
+  const w = m.width || 120, hgt = m.height || 150;
+  const right = {left: window.innerWidth - w - 8, top: window.innerHeight - hgt - 8};
+  const hitsRight = right.left < b.right && right.top < b.bottom;
+  const evaOut = !lady.classList.contains("show");
+  mascot.classList.toggle("left", hitsRight && evaOut && b.left > w + 16);
+}
+
+// тап рядом с псом — убираем его и не зовём обратно какое-то время
+function dogInTheWay(x, y){
+  const r = mascot.getBoundingClientRect();
+  return x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + 12;
+}
+
+function say(kind, mood, hold){
+  const finale = kind === "win" || kind === "lose";
+  if (!finale && Date.now() < dogMuteUntil) return;
+  if (!finale) placeDog();
+  const pool = DOG[kind] || DOG.pet;
+  bubble.textContent = pool[Math.floor(Math.random()*pool.length)];
+  mascot.classList.toggle("worried", mood === "worried");
+  mascot.classList.add("show");
+  dogLast = Date.now();
+  clearTimeout(dogTimer);
+  dogTimer = setTimeout(() => mascot.classList.remove("show"), hold || 3600);
+}
+function maybeSay(kind, chance){
+  if (over || Date.now() - dogLast < 9000) return;
+  if (Math.random() < (chance || 1)) say(kind);
+}
+function resetIdle(){
+  clearTimeout(idleTimer);
+  if (over) return;
+  idleTimer = setTimeout(() => { if (!over) say("idle"); resetIdle(); }, 22000);
+}
+
+
+/* ——— уровни ——— */
+const levelsEl = document.getElementById("levels");
+LEVELS.forEach(l => {
+  const b = document.createElement("button");
+  b.textContent = l.label;
+  b.onclick = () => { level = l; paintLevels(); newGame(); };
+  levelsEl.appendChild(b);
+});
+function paintLevels(){
+  [...levelsEl.children].forEach((b,i) => b.classList.toggle("on", LEVELS[i] === level));
+}
+
+function fitCell(){
+  const width = Math.min(window.innerWidth - 24, 560), gap = 3;
+  const size = Math.floor((width - gap*(level.cols+1)) / level.cols);
+  document.documentElement.style.setProperty("--cell", Math.max(20, Math.min(40, size)) + "px");
+  document.documentElement.style.setProperty("--cols", level.cols);
+}
+window.addEventListener("resize", () => { fitCell(); placeDog(); });
+
+function newGame(){
+  clearInterval(timer); timer = null;
+  started = over = false; opened = flags = seconds = 0;
+  overlay.classList.remove("show");
+  meChar.classList.remove("show");
+  confettiEl.innerHTML = "";
+  timeEl.textContent = "⏱ 0:00";
+
+  cells = Array.from({length: level.cols*level.rows}, () => ({mine:false, adj:0, open:false, flag:false}));
+
+  fitCell();
+  boardEl.innerHTML = "";
+  cells.forEach((_, i) => {
+    const c = document.createElement("div");
+    c.className = "cell"; c.dataset.i = i;
+    boardEl.appendChild(c);
+  });
+
+  cakeEl.innerHTML = "";
+  for (let i = 0; i < level.mines; i++){
+    const k = document.createElement("div");
+    k.className = "candle";
+    cakeEl.appendChild(k);
+  }
+  updateLeft();
+  hintsLeft = 3; paintHint(); lady.classList.remove("show"); clearTimeout(evaTimer);
+  dogMuteUntil = 0; dogLast = 0; placeDog(); say("start"); resetIdle();
+}
+
+function updateLeft(){
+  leftEl.textContent = "🎉 " + (level.mines - flags);
+  [...cakeEl.children].forEach((k,i) => k.classList.toggle("out", i < flags));
+}
+
+function place(firstIdx){
+  const safe = new Set(neighbors(firstIdx).concat([firstIdx]));
+  const pool = cells.map((_,i) => i).filter(i => !safe.has(i));
+  for (let i = pool.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  pool.slice(0, level.mines).forEach(i => cells[i].mine = true);
+  cells.forEach((c,i) => { c.adj = neighbors(i).filter(n => cells[n].mine).length; });
+}
+
+function neighbors(i){
+  const x = i % level.cols, y = (i / level.cols) | 0, out = [];
+  for (let dy = -1; dy <= 1; dy++)
+    for (let dx = -1; dx <= 1; dx++){
+      if (!dx && !dy) continue;
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && nx < level.cols && ny >= 0 && ny < level.rows) out.push(ny*level.cols + nx);
+    }
+  return out;
+}
+
+const el = i => boardEl.children[i];
+
+function startTimer(){
+  timer = setInterval(() => {
+    seconds++;
+    timeEl.textContent = "⏱ " + Math.floor(seconds/60) + ":" + String(seconds%60).padStart(2,"0");
+  }, 1000);
+}
+
+function open(i){
+  const c = cells[i];
+  if (over || c.open || c.flag) return;
+  if (!started){ place(i); started = true; startTimer(); }
+  if (c.mine){ boom(i); return; }
+
+  let batch = 0;
+  const stack = [i];
+  while (stack.length){
+    const k = stack.pop(), cc = cells[k];
+    if (cc.open || cc.flag) continue;
+    cc.open = true; opened++; batch++;
+    const node = el(k);
+    node.className = "cell open" + (cc.adj ? " n" + cc.adj : "");
+    node.textContent = cc.adj ? cc.adj : "";
+    if (!cc.adj) neighbors(k).forEach(n => { if (!cells[n].open) stack.push(n); });
+  }
+
+  const need = cells.length - level.mines;
+  if (opened === need) { win(); return; }
+  if (need - opened <= Math.max(4, need*0.08)) maybeSay("close");
+  else if (batch >= 10) maybeSay("cheer", .8);
+  else maybeSay("cheer", .12);
+}
+
+function toggleFlag(i){
+  const c = cells[i];
+  if (over || c.open) return;
+  if (!c.flag && flags >= level.mines) return;
+  c.flag = !c.flag;
+  flags += c.flag ? 1 : -1;
+  const node = el(i);
+  node.classList.toggle("flag", c.flag);
+  node.textContent = c.flag ? "🎈" : "";
+  updateLeft();
+  if (navigator.vibrate) navigator.vibrate(12);
+  if (c.flag && cells[i].mine !== undefined) maybeSay("flag", .25);
+}
+
+function chord(i){
+  const c = cells[i];
+  if (!c.open || !c.adj) return;
+  const nb = neighbors(i);
+  if (nb.filter(n => cells[n].flag).length !== c.adj) return;
+  nb.forEach(n => { if (!cells[n].flag && !cells[n].open) open(n); });
+}
+
+function boom(i){
+  over = true; clearInterval(timer); clearTimeout(idleTimer);
+  cells.forEach((c,k) => {
+    if (c.mine && !c.flag){ el(k).className = "cell pop"; el(k).textContent = "🎉"; }
+    if (!c.mine && c.flag){ el(k).className = "cell wrong"; el(k).textContent = "✖"; }
+  });
+  el(i).className = "cell boom"; el(i).textContent = "💥";
+  if (navigator.vibrate) navigator.vibrate([40,60,40]);
+  dogLast = 0; say("lose", "worried", 6000);
+  setTimeout(() => evaSay(evaLine("lose"), 5200), 500);
+  finish("💥", "Хлопушка!", "Она была под этим подарком. Ещё разок?", true);
+}
+
+function win(){
+  over = true; clearInterval(timer); clearTimeout(idleTimer);
+  cells.forEach((c,k) => {
+    if (c.mine && !c.flag){ el(k).className = "cell flag"; el(k).textContent = "🎈"; }
+  });
+  flags = level.mines; updateLeft();
+  [...cakeEl.children].forEach(k => k.classList.remove("out"));
+  const t = Math.floor(seconds/60) + ":" + String(seconds%60).padStart(2,"0");
+  dogLast = 0; say("win", "happy", 8000);
+  setTimeout(() => evaSay(evaLine("win"), 8000), 500);
+  finish("🎂", "Все подарки твои!", "Уровень «" + level.label + "» за " + t + ". Свечки горят, загадывай желание!");
+  party();
+}
+
+const ME_WIN = ["Это было красиво, горжусь!",
+                "Чисто сработано",
+                "С днём рождения, " + NAME + "!"];
+const ME_LOSE = ["Бывает, я бы тоже туда нажала",
+                 "Не считается, пробуем ещё раз",
+                 "Бери реванш!"];
+
+const meChar = document.getElementById("meChar");
+const meBubble = document.getElementById("meBubble");
+
+function finish(emoji, title, text, mine){
+  const pool = mine ? ME_LOSE : ME_WIN;
+  meBubble.textContent = pool[Math.floor(Math.random()*pool.length)];
+  document.getElementById("ovEmoji").textContent = emoji;
+  document.getElementById("ovTitle").textContent = title;
+  document.getElementById("ovText").textContent = text;
+  setTimeout(() => { overlay.classList.add("show"); meChar.classList.add("show"); }, 900);
+}
+
+function party(){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#7FD4FF","#3E9BE0","#EAF6FF","#FFC64D","#B9E6FF"];
+  for (let i = 0; i < 70; i++){
+    const d = document.createElement("div");
+    d.className = "conf";
+    d.style.left = Math.random()*100 + "vw";
+    d.style.background = colors[i % colors.length];
+    d.style.animationDuration = (1.8 + Math.random()*1.6) + "s";
+    d.style.animationDelay = (Math.random()*.7) + "s";
+    confettiEl.appendChild(d);
+  }
+  setTimeout(() => confettiEl.innerHTML = "", 4500);
+}
+
+/* ——— ввод ——— */
+let pressTimer = null, longPress = false, pressIdx = null;
+
+boardEl.addEventListener("pointerdown", e => {
+  const c = e.target.closest(".cell");
+  if (!c || over) return;
+  resetIdle();
+  if (mascot.classList.contains("show") && dogInTheWay(e.clientX, e.clientY)){
+    mascot.classList.remove("show");
+    clearTimeout(dogTimer);
+  }
+  if (dogInTheWay(e.clientX, e.clientY)) dogMuteUntil = Date.now() + 10000;
+  pressIdx = +c.dataset.i; longPress = false;
+  if (e.pointerType !== "mouse"){
+    pressTimer = setTimeout(() => { longPress = true; toggleFlag(pressIdx); }, 320);
+  }
+});
+["pointerup","pointercancel","pointerleave"].forEach(ev =>
+  boardEl.addEventListener(ev, () => clearTimeout(pressTimer))
+);
+boardEl.addEventListener("pointerup", e => {
+  const c = e.target.closest(".cell");
+  if (!c || over || longPress || e.button === 2) return;
+  const i = +c.dataset.i;
+  if (i !== pressIdx) return;
+  if (flagMode && !cells[i].open) toggleFlag(i);
+  else if (cells[i].open) chord(i);
+  else open(i);
+});
+boardEl.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  const c = e.target.closest(".cell");
+  if (c && !over) toggleFlag(+c.dataset.i);
+});
+
+flagBtn.onclick = () => {
+  flagMode = !flagMode;
+  flagBtn.classList.toggle("on", flagMode);
+  flagBtn.textContent = flagMode ? "🎈 Шарики: вкл" : "🎈 Ставить шарик";
+};
+document.getElementById("again").onclick = newGame;
+document.getElementById("ovBtn").onclick = newGame;
+
+paintLevels();
+newGame();
+</script>
+</body>
+</html>
