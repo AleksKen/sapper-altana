@@ -509,7 +509,7 @@ function say(kind, mood, hold){
   dogTimer = setTimeout(() => mascot.classList.remove("show"), hold || 3600);
 }
 function maybeSay(kind, chance){
-  if (over || Date.now() - dogLast < 16000) return;
+  if (over || Date.now() - dogLast < 9000) return;
   if (Math.random() < (chance || 1)) say(kind);
 }
 function resetIdle(){
