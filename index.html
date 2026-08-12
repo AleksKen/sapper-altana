@@ -381,7 +381,10 @@ const DOG = {
           "Я рядом, если что — гавкну"],
   cheer: ["Вот это разбор подарков!", "Ты быстрее меня, а у меня четыре лапы",
           "Дальше-дальше!", "Хорошо идёшь!"],
-  flag:  ["Согласен, там хлопушка", "Я тоже её унюхал"],
+  flag:  ["Согласен, там хлопушка", "Я тоже её унюхал",
+          "Верное чутьё!", "Вот её-то я и нюхал"],
+  doubt: ["Хм. Пахнет как-то не так…", "Уверена? Я бы ещё посчитал соседей",
+          "Носом чую — тут что-то не сходится", "Ну не знаю… перепроверь эту клетку"],
   close: ["Почти всё! Осталось совсем чуть-чуть", "Финиш близко, я уже виляю хвостом"],
   idle:  ["Не спеши, у нас весь день", "Подсказать не могу, но верю в тебя",
           "Я подожду, могу и полежать"],
@@ -506,13 +509,13 @@ function say(kind, mood, hold){
   dogTimer = setTimeout(() => mascot.classList.remove("show"), hold || 3600);
 }
 function maybeSay(kind, chance){
-  if (over || Date.now() - dogLast < 9000) return;
+  if (over || Date.now() - dogLast < 16000) return;
   if (Math.random() < (chance || 1)) say(kind);
 }
 function resetIdle(){
   clearTimeout(idleTimer);
   if (over) return;
-  idleTimer = setTimeout(() => { if (!over) say("idle"); resetIdle(); }, 22000);
+  idleTimer = setTimeout(() => { if (!over) say("idle"); resetIdle(); }, 40000);
 }
 
 
@@ -622,9 +625,9 @@ function open(i){
   sfx(batch >= 6 ? "sweep" : "open");
   const need = cells.length - level.mines;
   if (opened === need) { win(); return; }
-  if (need - opened <= Math.max(4, need*0.08)) maybeSay("close");
-  else if (batch >= 10) maybeSay("cheer", .8);
-  else maybeSay("cheer", .12);
+  if (need - opened <= Math.max(4, need*0.08)) maybeSay("close", .5);
+  else if (batch >= 10) maybeSay("cheer", .35);
+  else maybeSay("cheer", .05);
 }
 
 function toggleFlag(i){
@@ -639,7 +642,20 @@ function toggleFlag(i){
   updateLeft();
   if (navigator.vibrate) navigator.vibrate(12);
   sfx("flag");
-  if (c.flag && cells[i].mine !== undefined) maybeSay("flag", .25);
+  if (c.flag) reactToFlag(i);
+}
+
+
+/* Юки реагирует на шарик: хвалит верный, мягко сомневается в неверном.
+   Про клетки, о которых из открытого поля ничего не известно, молчит. */
+function flagIsKnowable(i){
+  return neighbors(i).some(n => cells[n].open && cells[n].adj);
+}
+
+function reactToFlag(i){
+  if (!started || !flagIsKnowable(i)) return;
+  if (cells[i].mine) maybeSay("flag", .4);
+  else maybeSay("doubt", .6);
 }
 
 function chord(i){
